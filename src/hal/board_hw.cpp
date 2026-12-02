@@ -38,7 +38,7 @@ void BoardHW::initTca9554() {
 
     // Configure pins 0 (LCD_RST), 1 (LCD_PWR), 2 (TOUCH_RST), 7 (SD_CS) as outputs
     // Register 0x03: 0 = output, 1 = input
-    uint8_t dirMask = ~(EXIO_LCD_RST | EXIO_LCD_PWR | EXIO_TOUCH_RST | EXIO_SD_CS);
+    uint8_t dirMask = (uint8_t)(~(EXIO_LCD_RST | EXIO_LCD_PWR | EXIO_TOUCH_RST | EXIO_SD_CS));
     i2cWriteReg(I2C_ADDR_TCA9554, 0x03, dirMask);
 
     // Waveshare factory power/reset pulse sequence (must run BEFORE SPI init!)
@@ -177,11 +177,25 @@ void BoardHW::flushFramebuffer(const uint16_t* fb) {
     gfx_->draw16bitRGBBitmap(0, 0, const_cast<uint16_t*>(fb), LCD_WIDTH, LCD_HEIGHT);
 }
 
+void BoardHW::flushRect(int16_t x, int16_t y, uint16_t w, uint16_t h, const uint16_t* pixels) {
+    if (!gfx_ || !pixels) return;
+    gfx_->draw16bitRGBBitmap(x, y, const_cast<uint16_t*>(pixels), w, h);
+}
+
 void BoardHW::setBrightness(uint8_t level) {
     if (!bus_) return;
     bus_->beginWrite();
     bus_->writeC8D8(0x51, level); // MIPI DCS WRDISBV (works on both SH8601 & CO5300)
     bus_->endWrite();
+}
+
+void BoardHW::displaySleep(bool sleep) {
+    if (!gfx_) return;
+    if (sleep) {
+        gfx_->displayOff();
+    } else {
+        gfx_->displayOn();
+    }
 }
 
 void BoardHW::pollTouch(TouchState& ts) {

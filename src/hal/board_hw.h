@@ -56,11 +56,13 @@ public:
     BoardRevision revision() const { return rev_; }
     Arduino_GFX* gfx() const { return gfx_; }
 
-    // Flush full 368x448 RGB565 framebuffer over QSPI DMA
+    // Flush full 368x448 RGB565 framebuffer or partial dirty rect over QSPI DMA
     void flushFramebuffer(const uint16_t* fb);
+    void flushRect(int16_t x, int16_t y, uint16_t w, uint16_t h, const uint16_t* pixels);
 
-    // Brightness: 0..255 (AMOLED panel DCS 0x51 command)
+    // Brightness: 0..255 (AMOLED panel DCS 0x51 command) & panel sleep control
     void setBrightness(uint8_t level);
+    void displaySleep(bool sleep);
 
     // Polling peripherals
     void pollTouch(TouchState& ts);
