@@ -159,13 +159,11 @@ bool BoardHW::begin() {
         );
     }
 
-    // 80MHz QSPI gives ~8.5ms full-frame DMA transfers -> rock-solid 60 FPS!
-    if (!gfx_->begin(80000000)) {
-        Serial.println("[HW] 80MHz QSPI init failed, falling back to 40MHz");
-        if (!gfx_->begin(40000000)) {
-            Serial.println("[HW] Display init FAILED!");
-            return false;
-        }
+    // 40MHz QSPI is within both SH8601 & CO5300 datasheet specs (~50MHz max)
+    // and overlaps with Core 1 rendering for smooth ~58-60 FPS without signal glitches.
+    if (!gfx_->begin(40000000)) {
+        Serial.println("[HW] Display init FAILED!");
+        return false;
     }
 
     setBrightness(220);
